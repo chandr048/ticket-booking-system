@@ -16,14 +16,23 @@ export function clearAuth() {
 
 export async function api(path, options = {}) {
   const auth = getAuth()
+  // An old or expired token on /api/auth/* would be rejected, so don't send it there
+  const sendToken = auth && !path.startsWith('/api/auth/')
+
   const res = await fetch(path, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      ...(auth ? { Authorization: `Bearer ${auth.token}` } : {}),
+      ...(sendToken ? { Authorization: `Bearer ${auth.token}` } : {}),
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
   })
+
+  if (res.status === 401 && sendToken) {
+    clearAuth()
+    throw new Error('Your session expired. Please log in again.')
+  }
+
   const data = await res.json().catch(() => null)
   if (!res.ok) {
     throw new Error(data?.message || `Request failed (${res.status})`)

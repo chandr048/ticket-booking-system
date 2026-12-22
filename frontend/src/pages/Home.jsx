@@ -18,8 +18,8 @@ export default function Home() {
   }
 
   return (
-    <div style={{ maxWidth: 700, margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <h1>Ticket Booking</h1>
         {auth ? (
           <div>
@@ -32,12 +32,19 @@ export default function Home() {
       </header>
 
       <h2>Now showing</h2>
-      {error && <div style={{ color: 'crimson' }}>{error}</div>}
+      {error && <div style={{ color: '#ff8a9a' }}>{error}</div>}
       {movies.length === 0 && !error && <p>No movies yet.</p>}
       <ul>
         {movies.map((m) => (
-          <li key={m.id}>
-            {m.title} · {m.durationMin} min{m.language ? ` · ${m.language}` : ''}
+          <li key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <span>
+              <strong>{m.title}</strong>
+              <br />
+              <small style={{ color: '#a2a0ab' }}>
+                {m.durationMin} min{m.language ? `, ${m.language}` : ''}
+              </small>
+            </span>
+            <Link to={`/movies/${m.id}`}>Book tickets</Link>
           </li>
         ))}
       </ul>

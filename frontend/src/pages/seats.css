@@ -1,0 +1,157 @@
+.screen-bar {
+  width: 70%;
+  height: 6px;
+  margin: 28px auto 6px;
+  border-radius: 6px;
+  background: var(--accent);
+}
+
+.screen-label {
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.seat-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-label {
+  width: 24px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+button.seat,
+button.seat:hover {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 4px 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+button.seat:hover:not(:disabled) {
+  background: #2c2f3d;
+}
+
+button.seat.selected,
+button.seat.selected:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+button.seat.held,
+button.seat.held:hover {
+  border-color: #6b5a2b;
+  background: #3b3322;
+  color: #c9b77a;
+}
+
+button.seat.booked,
+button.seat.booked:hover {
+  border-color: #26283a;
+  background: #101116;
+  color: #5c5c66;
+  text-decoration: line-through;
+}
+
+button.seat:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin: 22px 0 28px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.swatch.available { background: var(--surface); }
+.swatch.selected { border-color: var(--accent); background: var(--accent); }
+.swatch.held { border-color: #6b5a2b; background: #3b3322; }
+.swatch.booked { border-color: #26283a; background: #101116; }
+
+.panel {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+button.secondary:hover {
+  background: #2c2f3d;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notice {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.notice.error {
+  border-left: 4px solid #ff8a9a;
+  color: #ff8a9a;
+}
+
+.notice.success {
+  border-left: 4px solid #7bd88f;
+  color: #7bd88f;
+}
