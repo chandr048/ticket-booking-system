@@ -5,6 +5,8 @@ import com.example.ticketbooking.dto.ShowResponse;
 import com.example.ticketbooking.dto.ShowSeatResponse;
 import com.example.ticketbooking.entity.*;
 import com.example.ticketbooking.repository.*;
+
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -61,12 +63,20 @@ public class ShowService {
         if (!showRepository.existsById(showId)) {
             throw notFound("Show not found");
         }
+        Instant now = Instant.now();
         return showSeatRepository.findByShowWithSeats(showId).stream()
-                .map(ss -> new ShowSeatResponse(
-                        ss.getId(),
-                        ss.getSeat().getRowLabel(),
-                        ss.getSeat().getSeatNo(),
-                        ss.getStatus()))
+                .map(ss -> {
+                    SeatStatus status = ss.getStatus();
+                    if (status == SeatStatus.HELD && ss.getHoldExpiresAt() != null
+                            && ss.getHoldExpiresAt().isBefore(now)) {
+                        status = SeatStatus.AVAILABLE;
+                    }
+                    return new ShowSeatResponse(
+                            ss.getId(),
+                            ss.getSeat().getRowLabel(),
+                            ss.getSeat().getSeatNo(),
+                            status);
+                })
                 .toList();
     }
 

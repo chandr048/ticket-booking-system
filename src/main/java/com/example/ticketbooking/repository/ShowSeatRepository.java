@@ -14,6 +14,8 @@ public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
             + "where ss.show.id = :showId order by s.rowLabel, s.seatNo")
     List<ShowSeat> findByShowWithSeats(@Param("showId") Long showId);
 
+    List<ShowSeat> findByBookingId(Long bookingId);
+
     // Claims seats in ONE atomic statement. Returns how many rows were claimed.
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update ShowSeat ss set "
@@ -30,4 +32,35 @@ public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
                   @Param("bookingId") Long bookingId,
                   @Param("expiresAt") Instant expiresAt,
                   @Param("now") Instant now);
+
+    // Turns this booking's unexpired holds into BOOKED
+    @Modifying(flushAutomatically = true)
+    @Query("update ShowSeat ss set "
+            + "ss.status = com.example.ticketbooking.entity.SeatStatus.BOOKED, "
+            + "ss.holdExpiresAt = null, "
+            + "ss.version = ss.version + 1 "
+            + "where ss.bookingId = :bookingId "
+            + "and ss.status = com.example.ticketbooking.entity.SeatStatus.HELD "
+            + "and ss.holdExpiresAt >= :now")
+    int confirmSeats(@Param("bookingId") Long bookingId, @Param("now") Instant now);
+
+    // Frees this booking's held seats (used on cancel)
+    @Modifying(flushAutomatically = true)
+    @Query("update ShowSeat ss set "
+            + "ss.status = com.example.ticketbooking.entity.SeatStatus.AVAILABLE, "
+            + "ss.holdExpiresAt = null, ss.bookingId = null, "
+            + "ss.version = ss.version + 1 "
+            + "where ss.bookingId = :bookingId "
+            + "and ss.status = com.example.ticketbooking.entity.SeatStatus.HELD")
+    int releaseByBooking(@Param("bookingId") Long bookingId);
+
+    // Frees every hold whose 5 minutes are over
+    @Modifying(flushAutomatically = true)
+    @Query("update ShowSeat ss set "
+            + "ss.status = com.example.ticketbooking.entity.SeatStatus.AVAILABLE, "
+            + "ss.holdExpiresAt = null, ss.bookingId = null, "
+            + "ss.version = ss.version + 1 "
+            + "where ss.status = com.example.ticketbooking.entity.SeatStatus.HELD "
+            + "and ss.holdExpiresAt < :now")
+    int releaseExpired(@Param("now") Instant now);
 }

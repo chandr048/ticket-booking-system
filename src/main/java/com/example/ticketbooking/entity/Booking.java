@@ -24,4 +24,7 @@ public class Booking {
 
     @Column(name = "created_at")
     private Instant createdAt;
+
+    @Column(name = "seat_count")
+    private Integer seatCount;
 }

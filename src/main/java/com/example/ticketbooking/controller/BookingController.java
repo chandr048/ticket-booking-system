@@ -20,4 +20,14 @@ public class BookingController {
     public BookingResponse create(@Valid @RequestBody BookingRequest request) {
         return service.create(request);
     }
+
+    @PostMapping("/{id}/pay")
+    public BookingResponse pay(@PathVariable Long id) {
+        return service.pay(id);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public BookingResponse cancel(@PathVariable Long id) {
+        return service.cancel(id);
+    }
 }
