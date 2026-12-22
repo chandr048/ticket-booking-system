@@ -30,8 +30,8 @@ public class BookingService {
     private final UserRepository userRepository;
 
     @Transactional
-    public BookingResponse create(BookingRequest request) {
-        if (!userRepository.existsById(request.userId())) {
+    public BookingResponse create(Long userId, BookingRequest request) {
+        if (!userRepository.existsById(userId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
         }
         if (!showRepository.existsById(request.showId())) {
@@ -41,7 +41,7 @@ public class BookingService {
         List<Long> seatIds = request.showSeatIds().stream().distinct().toList();
 
         Booking booking = new Booking();
-        booking.setUserId(request.userId());
+        booking.setUserId(userId);
         booking.setShowId(request.showId());
         booking.setStatus(BookingStatus.PENDING);
         booking.setCreatedAt(Instant.now());
@@ -66,9 +66,8 @@ public class BookingService {
 
     // Mock payment: always succeeds, as long as the hold is still valid
     @Transactional
-    public BookingResponse pay(Long bookingId) {
-        Booking booking = bookingRepository.findForUpdate(bookingId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+    public BookingResponse pay(Long userId, Long bookingId) {
+        Booking booking = findOwned(userId, bookingId);
 
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
             return toResponse(booking); // paying twice is harmless
@@ -88,9 +87,8 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingResponse cancel(Long bookingId) {
-        Booking booking = bookingRepository.findForUpdate(bookingId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+    public BookingResponse cancel(Long userId, Long bookingId) {
+        Booking booking = findOwned(userId, bookingId);
 
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -107,6 +105,16 @@ public class BookingService {
         Instant now = Instant.now();
         bookingRepository.cancelStale(now.minus(HOLD_MINUTES, ChronoUnit.MINUTES));
         showSeatRepository.releaseExpired(now);
+    }
+
+    // Someone else's booking looks exactly like a missing one (404)
+    private Booking findOwned(Long userId, Long bookingId) {
+        Booking booking = bookingRepository.findForUpdate(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
+        if (!booking.getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found");
+        }
+        return booking;
     }
 
     private BookingResponse toResponse(Booking booking) {

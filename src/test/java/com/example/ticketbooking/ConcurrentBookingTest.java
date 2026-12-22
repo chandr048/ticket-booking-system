@@ -69,7 +69,7 @@ class ConcurrentBookingTest {
                 ready.countDown();
                 try {
                     go.await();
-                    bookingService.create(new BookingRequest(userId, show.id(), List.of(seatId)));
+                    bookingService.create(userId, new BookingRequest(show.id(), List.of(seatId)));
                     success.incrementAndGet();
                 } catch (ResponseStatusException e) {
                     if (e.getStatusCode().value() == 409) {
