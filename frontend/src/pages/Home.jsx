@@ -22,8 +22,10 @@ export default function Home() {
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <h1>Ticket Booking</h1>
         {auth ? (
-          <div>
-            Hi, {auth.name} ({auth.role}){' '}
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, justifyContent: 'flex-end' }}>
+            <span>Hi, {auth.name}</span>
+            <Link to="/my-bookings">My bookings</Link>
+            {auth.role === 'ADMIN' && <Link to="/admin">Admin</Link>}
             <button onClick={logout}>Log out</button>
           </div>
         ) : (

@@ -3,6 +3,8 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Shows from './pages/Shows'
 import SeatPicker from './pages/SeatPicker'
+import MyBookings from './pages/MyBookings'
+import Admin from './pages/Admin'
 
 export default function App() {
   return (
@@ -11,6 +13,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/movies/:movieId" element={<Shows />} />
       <Route path="/shows/:showId" element={<SeatPicker />} />
+      <Route path="/my-bookings" element={<MyBookings />} />
+      <Route path="/admin" element={<Admin />} />
     </Routes>
   )
 }
