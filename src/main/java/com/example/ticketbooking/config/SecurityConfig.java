@@ -55,7 +55,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/hello", "/api/auth/**").permitAll()
+                        .requestMatchers("/hello", "/api/auth/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/movies/**", "/api/shows/**", "/api/screens/**").permitAll()
                         .requestMatchers("/api/movies/**", "/api/shows/**", "/api/screens/**")
