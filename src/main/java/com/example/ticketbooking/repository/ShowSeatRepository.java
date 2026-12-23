@@ -11,6 +11,10 @@ import org.springframework.data.repository.query.Param;
 public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
 
     @Query("select ss from ShowSeat ss join fetch ss.seat s "
+            + "where ss.bookingId in :ids order by s.rowLabel, s.seatNo")
+    List<ShowSeat> findByBookingIdInWithSeats(@Param("ids") List<Long> ids);
+
+    @Query("select ss from ShowSeat ss join fetch ss.seat s "
             + "where ss.show.id = :showId order by s.rowLabel, s.seatNo")
     List<ShowSeat> findByShowWithSeats(@Param("showId") Long showId);
 
