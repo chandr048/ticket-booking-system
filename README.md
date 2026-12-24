@@ -104,3 +104,10 @@ The concurrency test needs a running PostgreSQL database and the `DB_PASSWORD` a
 - Redis for seat holds in a multi-server setup
 - Email confirmation and downloadable tickets
 - Tests on a separate throwaway database with Testcontainers
+## Tests
+
+```bash
+./mvnw test
+```
+
+Tests run on a separate PostgreSQL database named `ticketbooking_test`, which is reset from `database/schema.sql` on every run. Create that database first and set `DB_PASSWORD`.
